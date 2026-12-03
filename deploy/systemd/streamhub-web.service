@@ -1,0 +1,22 @@
+[Unit]
+Description=StreamHub Sakura web control panel
+After=network-online.target mediamtx.service
+Wants=network-online.target
+
+[Service]
+# NoNewPrivileges is intentionally omitted: the app uses one fixed sudoers-approved helper.
+Type=simple
+User=streamhub
+Group=streamhub
+WorkingDirectory=/opt/streamhub
+Environment=STREAMHUB_WEB_PORT=8095
+ExecStart=/usr/bin/python3 /opt/streamhub/app.py
+Restart=on-failure
+RestartSec=2
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/etc/streamhub
+
+[Install]
+WantedBy=multi-user.target

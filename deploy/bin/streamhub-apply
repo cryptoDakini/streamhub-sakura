@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Root-owned, argument-free configuration commit helper called by app.py through sudo.
+set -Eeuo pipefail
+
+CFG=/etc/streamhub/mediamtx.yml
+PENDING=/etc/streamhub/mediamtx.pending.yml
+BACKUP=/etc/streamhub/mediamtx.previous.yml
+BIN=/usr/local/lib/streamhub/mediamtx
+SERVICE_USER=streamhub
+
+[[ -s "$PENDING" ]] || { echo 'No pending MediaMTX config' >&2; exit 1; }
+"$BIN" --validate-conf="$PENDING"
+cp -a "$CFG" "$BACKUP" 2>/dev/null || true
+install -m 0640 -o "$SERVICE_USER" -g "$SERVICE_USER" "$PENDING" "$CFG"
+rm -f "$PENDING"
+# MediaMTX watches its configuration file; allow its reload watcher to process the change.
+sleep 1
+if systemctl is-active --quiet mediamtx.service; then
+  exit 0
+fi
+if [[ -s "$BACKUP" ]]; then
+  install -m 0640 -o "$SERVICE_USER" -g "$SERVICE_USER" "$BACKUP" "$CFG"
+  systemctl restart mediamtx.service || true
+fi
+echo 'MediaMTX became inactive after config apply; previous config restored' >&2
+exit 3

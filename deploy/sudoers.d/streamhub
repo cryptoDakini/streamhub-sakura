@@ -1,0 +1,2 @@
+# The web process may request only an argument-free MediaMTX config commit.
+streamhub ALL=(root) NOPASSWD: /usr/local/sbin/streamhub-apply

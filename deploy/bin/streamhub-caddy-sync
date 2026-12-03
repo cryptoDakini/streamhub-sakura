@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Copy Caddy's current leaf certificate/key into MediaMTX's private TLS directory.
+set -Eeuo pipefail
+ENV_FILE=/etc/streamhub/streamhub.env
+[[ -r "$ENV_FILE" ]] || { echo "Missing $ENV_FILE" >&2; exit 1; }
+DOMAIN="$(awk -F= '$1 == "STREAMHUB_DOMAIN" {sub(/^[^=]*=/, ""); gsub(/[\"\047]/, ""); print; exit}' "$ENV_FILE")"
+[[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || { echo 'Invalid STREAMHUB_DOMAIN' >&2; exit 1; }
+
+roots=(/var/lib/caddy/.local/share/caddy /var/lib/caddy /root/.local/share/caddy)
+shopt -s nullglob
+roots+=(/home/*/.local/share/caddy)
+shopt -u nullglob
+CERT=''
+KEY=''
+for root in "${roots[@]}"; do
+  [[ -d "$root" ]] || continue
+  while IFS= read -r cert; do
+    key="${cert%.crt}.key"
+    if [[ -f "$key" ]]; then CERT="$cert"; KEY="$key"; break 2; fi
+  done < <(find "$root" -type f -path "*/certificates/*/$DOMAIN/$DOMAIN.crt" -print 2>/dev/null | sort)
+done
+[[ -n "$CERT" && -n "$KEY" ]] || { echo "No Caddy certificate pair found for $DOMAIN" >&2; exit 1; }
+openssl x509 -in "$CERT" -noout -checkend 0 >/dev/null
+openssl x509 -in "$CERT" -noout -ext subjectAltName | grep -Eq "DNS:$DOMAIN([,[:space:]]|$)" || {
+  echo "Certificate SAN does not include $DOMAIN" >&2; exit 1;
+}
+changed=0
+if ! cmp -s "$CERT" /etc/streamhub/tls/server.crt 2>/dev/null; then
+  install -m 0644 -o root -g streamhub "$CERT" /etc/streamhub/tls/server.crt
+  changed=1
+fi
+if ! cmp -s "$KEY" /etc/streamhub/tls/server.key 2>/dev/null; then
+  install -m 0640 -o root -g streamhub "$KEY" /etc/streamhub/tls/server.key
+  changed=1
+fi
+if (( changed )); then systemctl restart mediamtx.service; fi

@@ -1,0 +1,7 @@
+[Unit]
+Description=Synchronize Caddy certificate to StreamHub RTMPS
+After=caddy.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/streamhub-caddy-sync

@@ -1,0 +1,5 @@
+# Replace stream.example.com with the hostname that resolves to this server.
+stream.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8095
+}
