@@ -1,7 +1,7 @@
 # StreamHub · Sakura Afterhours
 
 A self-hosted streaming relay control panel with a Sakura-inspired translucent pink interface, animated blossom background, individual character artwork, per-destination controls, and a MediaMTX/FFmpeg relay backend.
-
+![StreamHub Dashboard](streamhub-dashboard.png)
 **This repository is intentionally delivered as source code and deployment components, not as a one-command installer.** A server administrator is expected to understand Debian service management, DNS/TLS, network exposure, Unix permissions, and MediaMTX configuration before deploying it.
 
 ## What is included
