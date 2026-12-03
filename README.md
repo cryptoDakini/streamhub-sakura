@@ -82,3 +82,13 @@ git push -u origin main
 ```
 
 Review the `LICENSE` and `ASSET_NOTES.md` before making the repository public. The current license file is proprietary and does not grant third-party reuse.
+
+---
+
+## 💗 Follow CryptoDakini
+
+Subscribe to my YouTube channel for updates, streaming content and more!
+
+[![YouTube](https://img.shields.io/badge/YouTube-Subscribe-FF0033?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@cryptodakini)
+
+**Created with love by CryptoDakini** 🌸
