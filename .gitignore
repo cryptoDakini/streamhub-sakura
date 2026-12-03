@@ -1,0 +1,25 @@
+# Runtime state and credentials
+state.json
+state.json.*
+*.secret
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+.env
+.env.*
+credentials*.txt
+
+# Local Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local logs and temporary output
+*.log
+*.pid
+*.tmp
+.DS_Store
+Thumbs.db

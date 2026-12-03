@@ -1,0 +1,9 @@
+[project]
+name = "streamhub-sakura"
+version = "1.0.0"
+description = "Self-hosted Sakura-styled streaming relay control panel"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
